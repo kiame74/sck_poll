@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  name        String
+  phone       String   @unique
+  createdAt   DateTime @default(now())
+  surveys     SurveyResponse[]
+}
+
+model SurveyResponse {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  status      String   // "IN_PROGRESS", "COMPLETED"
+  answers     Json     // Stores mapping of QuestionID -> Answer
+  result      AnalysisResult?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AnalysisResult {
+  id          String   @id @default(uuid())
+  surveyId    String   @unique
+  survey      SurveyResponse @relation(fields: [surveyId], references: [id])
+  scores      Json     // { "automation": 80, "expertise": 70, ... }
+  totalScore  Int
+  summary     String   @db.Text
+  createdAt   DateTime @default(now())
+}
+
+model Inquiry {
+  id          String   @id @default(uuid())
+  name        String
+  phone       String
+  email       String?
+  company     String?
+  content     String   @db.Text
+  status      String   @default("PENDING") // PENDING, COMPLETED
+  createdAt   DateTime @default(now())
+}
+
+model Admin {
+  id          String   @id @default(uuid())
+  username    String   @unique
+  password    String
+  name        String
+  createdAt   DateTime @default(now())
+}
